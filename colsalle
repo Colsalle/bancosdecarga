@@ -6,13 +6,15 @@
     <title>Sistema de Préstamos - Colegio La Salle</title>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <style>
-        /* (Estilos sin cambios) */
+        /* --- Estilos Generales --- */
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; color: #333; margin: 0; padding: 20px; }
         .container { max-width: 900px; margin: 0 auto; background-color: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
         h1, h2, h3 { color: #004a99; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; }
         .hidden { display: none; }
+        /* --- Estilos del Selector de Rol --- */
         #rolSelector { text-align: center; }
         #rolSelector button { margin: 10px; padding: 15px 30px; font-size: 18px; font-weight: bold; }
+        /* --- Estilos de la Vista Docente --- */
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
         input[type="text"], input[type="datetime-local"], input[type="email"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
@@ -20,6 +22,7 @@
         button:hover { background-color: #003366; }
         #mensajeConfirmacion { margin-top: 20px; padding: 15px; background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; border-radius: 5px; text-align: center; }
         .docente-info { background-color: #eef2ff; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+        /* --- Estilos de las Listas de Solicitudes --- */
         .request-list { list-style-type: none; padding: 0; }
         .request-item { background-color: #f9f9f9; border: 1px solid #ddd; border-left: 5px solid #ffc107; padding: 15px; margin-bottom: 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
         .request-item.aprobada { border-left-color: #28a745; background-color: #e9f7ef; }
@@ -35,21 +38,32 @@
         .estado-pendiente { background-color: #fff3cd; color: #856404; }
         .estado-aprobada { background-color: #d4edda; color: #155724; }
         .estado-rechazada { background-color: #f8d7da; color: #721c24; }
+        /* --- Estilos del botón de volver --- */
+        .volver-btn { background-color: #6c757d; float: right; margin-top: -50px; }
+        .volver-btn:hover { background-color: #5a6268; }
     </style>
 </head>
 <body>
 
     <div class="container">
         <h1>Sistema de Gestión de Préstamos - Colegio La Salle</h1>
+
+        <!-- 1. Selector de Rol -->
         <div id="rolSelector">
             <p>Por favor, selecciona tu rol para continuar:</p>
             <button onclick="iniciarSesionDocente()">Soy Docente</button>
             <button onclick="verificarClaveAdmin()">Soy Administrador</button>
         </div>
+
+        <!-- 2. Vista del Docente -->
         <div id="vista-docente" class="hidden">
+            <!-- NUEVO BOTÓN PARA VOLVER -->
+            <button class="volver-btn" onclick="volverAlSelector()">Volver al Selector de Roles</button>
+            
             <div class="docente-info">
                 <p>Actuando como: <strong id="emailDocenteActual"></strong></p>
             </div>
+
             <h2>Nueva Solicitud de Préstamo</h2>
             <form id="solicitudForm">
                 <div class="form-group"><label for="docente">Su Nombre:</label><input type="text" id="docente" name="docente" placeholder="Ej: Juan Pérez" required></div>
@@ -62,7 +76,12 @@
             <h3>Mis Solicitudes Realizadas</h3>
             <ul id="listaSolicitudesDocente" class="request-list"></ul>
         </div>
+
+        <!-- 3. Vista del Administrador -->
         <div id="vista-admin" class="hidden">
+            <!-- NUEVO BOTÓN PARA VOLVER -->
+            <button class="volver-btn" onclick="volverAlSelector()">Cerrar Sesión de Administrador</button>
+
             <h2>Panel de Administración</h2>
             <p>Aquí puede ver y gestionar todas las solicitudes de préstamo.</p>
             <ul id="listaSolicitudesAdmin" class="request-list"></ul>
@@ -70,17 +89,26 @@
     </div>
 
     <script>
-        // --- ESTE ES EL "CUADERNO CENTRAL" ---
-        // Todas las interfaces leen y escriben aquí.
+        // --- Base de Datos Simulada ---
         let solicitudes = [
             { id: 1, docente: 'Ana García', email: 'ana.garcia@colegiodelasalle.edu', fechaHora: '2023-10-27T10:00', destino: 'Salón 3A', estado: 'pendiente' },
             { id: 2, docente: 'Carlos Ruiz', email: 'carlos.ruiz@colegiodelasalle.edu', fechaHora: '2023-10-27T11:00', destino: 'Laboratorio de Química', estado: 'aprobada' }
         ];
         let currentUserEmail = '';
 
-        // (El resto del código JavaScript es idéntico al anterior)
+        // --- Inicialización de EmailJS ---
         let emailjsConfigured = false;
         try { (function(){ emailjs.init("TU_PUBLIC_KEY"); })(); emailjsConfigured = true; } catch (error) { console.error("EmailJS no se pudo inicializar.", error); }
+
+        // --- NUEVA FUNCIÓN: Para volver al inicio sin recargar ---
+        function volverAlSelector() {
+            currentUserEmail = ''; // Limpiamos el usuario actual
+            document.getElementById('rolSelector').classList.remove('hidden');
+            document.getElementById('vista-docente').classList.add('hidden');
+            document.getElementById('vista-admin').classList.add('hidden');
+        }
+
+        // --- Resto de las funciones de JavaScript (sin cambios) ---
         function iniciarSesionDocente() { const email = prompt("Por favor, ingrese su correo electrónico institucional:"); if (email && email.includes('@')) { currentUserEmail = email; document.getElementById('emailDocenteActual').textContent = currentUserEmail; mostrarVista('docente'); } else if (email !== null) { alert("Correo electrónico no válido. Inténtelo de nuevo."); } }
         function mostrarVista(rol) { const selector = document.getElementById('rolSelector'); const vistaDocente = document.getElementById('vista-docente'); const vistaAdmin = document.getElementById('vista-admin'); selector.classList.add('hidden'); vistaDocente.classList.add('hidden'); vistaAdmin.classList.add('hidden'); if (rol === 'docente') { vistaDocente.classList.remove('hidden'); renderizarSolicitudesDocente(); } else if (rol === 'admin') { vistaAdmin.classList.remove('hidden'); renderizarSolicitudesAdmin(); } }
         function verificarClaveAdmin() { const claveCorrecta = "123456789"; const claveIngresada = prompt("Por favor, ingrese la clave de administrador:"); if (claveIngresada === claveCorrecta) { mostrarVista('admin'); } else if (claveIngresada !== null) { alert("Clave incorrecta. Inténtelo de nuevo."); } }
